@@ -15,11 +15,30 @@ import base64
 import hashlib
 import hmac
 import secrets
+import os
+
+import jwt
+
+from datetime import datetime, timedelta, timezone
+from jwt.exceptions import InvalidTokenError
+from dotenv import load_dotenv
+
+load_dotenv()
 
 ALGORITMO = "pbkdf2_sha256"
 ITERACOES = 600_000  # valor recomendado pela OWASP para PBKDF2-SHA256
 TAMANHO_SALT = 16
 
+
+SECRET_KEY = os.getenv("SECRET_KEY")
+JWT_ALGORITHM = "HS256"
+
+ACCESS_TOKEN_EXPIRE_MINUTES = int(
+    os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30")
+)
+
+if not SECRET_KEY:
+    raise RuntimeError("SECRET_KEY nao configurada no .env")
 
 def _b64(dados: bytes) -> str:
     return base64.b64encode(dados).decode("ascii")
@@ -57,3 +76,51 @@ def verificar_senha(senha: str, senha_hash: str) -> bool:
 
     # compare_digest evita ataques de tempo (timing attacks)
     return hmac.compare_digest(hash_calculado, hash_esperado)
+
+
+def gerar_token(usuario_id: int) -> str:
+
+    agora = datetime.now(timezone.utc)
+
+    expiracao = agora + timedelta(
+        minutes=ACCESS_TOKEN_EXPIRE_MINUTES
+    )
+
+    payload = {
+        "sub": str(usuario_id),
+        "iat": agora,
+        "exp": expiracao
+    }
+
+    token = jwt.encode(
+        payload,
+        SECRET_KEY,
+        algorithm=JWT_ALGORITHM
+    )
+
+    return token
+
+
+# VALIDACAO DO TOKEN JWT
+
+def validar_token(token: str) -> int | None:
+
+    try:
+        payload = jwt.decode(
+            token,
+            SECRET_KEY,
+            algorithms=[JWT_ALGORITHM],
+            options={
+                "require": ["sub", "iat", "exp"]
+            }
+        )
+
+        usuario_id = int(payload["sub"])
+
+        if usuario_id <= 0:
+            return None
+
+        return usuario_id
+
+    except (InvalidTokenError, ValueError, TypeError):
+        return None

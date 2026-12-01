@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from app.routers import salas
+from app.routers import salas, usuarios
 
 app = FastAPI(
     title="API de Reservas de Salas e Laboratórios",
@@ -9,6 +9,7 @@ app = FastAPI(
 )
 
 app.include_router(salas.router)
+app.include_router(usuarios.router)
 
 
 @app.get("/", tags=["Status"])

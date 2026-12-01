@@ -50,6 +50,21 @@ class UsuarioLogin(BaseModel):
     email: EmailStr
     senha: str = Field(min_length=1, max_length=128)
 
+    @field_validator("email", mode="before")
+    @classmethod
+    def normalizar_email(cls, valor):
+        # Mesmo padrao do cadastro (UsuarioCreate)
+        if isinstance(valor, str):
+            return valor.strip().lower()
+
+        return valor
+
+
+class TokenResponse(BaseModel):
+
+    access_token: str
+    token_type: str = "bearer"
+
 
 class UsuarioResponse(BaseModel):
 

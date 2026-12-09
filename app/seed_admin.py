@@ -1,18 +1,3 @@
-"""Cria o usuario administrador inicial.
-
-Uso (na raiz do projeto, com o ambiente virtual ativo):
-    alembic upgrade head
-    python -m app.seed_admin
-
-As credenciais vem do arquivo .env (que nao vai para o GitHub):
-    ADMIN_NOME=...
-    ADMIN_EMAIL=...
-    ADMIN_SENHA=...
-
-O procedimento e idempotente: pode ser executado varias vezes
-sem criar administradores duplicados.
-"""
-
 import os
 import re
 import sys
@@ -27,7 +12,6 @@ from app.security import gerar_hash_senha
 
 TAMANHO_MINIMO_SENHA = 8
 
-# Formato basico: algo@algo.algo, sem espacos e com um unico "@".
 EMAIL_REGEX = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
@@ -69,7 +53,6 @@ def criar_admin_inicial(db: Session, nome: str, email: str, senha: str) -> str:
             f"ADMIN_SENHA deve ter pelo menos {TAMANHO_MINIMO_SENHA} caracteres."
         )
 
-    # Prevencao de duplicidade: procura pelo e-mail antes de inserir.
     existente = _buscar_por_email(db, email)
     if existente:
         return _conferir_existente(existente)
@@ -114,7 +97,6 @@ def main() -> int:
     finally:
         db.close()
 
-    # A senha nunca e exibida.
     if resultado == "criado":
         print("Administrador inicial criado com sucesso.")
     else:

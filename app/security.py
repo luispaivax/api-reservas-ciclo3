@@ -1,16 +1,3 @@
-"""Funcoes de seguranca para senhas.
-
-A senha nunca e armazenada em texto puro. Usamos PBKDF2-HMAC-SHA256,
-da biblioteca padrao do Python (hashlib), com:
-
-- salt aleatorio por senha (16 bytes), para que senhas iguais gerem
-  hashes diferentes e tabelas pre-calculadas (rainbow tables) nao funcionem;
-- muitas iteracoes, para deixar ataques de forca bruta lentos.
-
-Formato salvo em Usuario.senha_hash:
-    pbkdf2_sha256$<iteracoes>$<salt_base64>$<hash_base64>
-"""
-
 import base64
 import hashlib
 import hmac
@@ -100,8 +87,6 @@ def gerar_token(usuario_id: int) -> str:
 
     return token
 
-
-# VALIDACAO DO TOKEN JWT
 
 def validar_token(token: str) -> int | None:
 

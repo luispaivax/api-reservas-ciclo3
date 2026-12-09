@@ -30,3 +30,13 @@ def obter_usuario_atual(
         )
 
     return usuario
+
+
+def exigir_admin(usuario: Usuario = Depends(obter_usuario_atual)) -> Usuario:
+    if not usuario.admin:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Acesso restrito a administradores."
+        )
+
+    return usuario

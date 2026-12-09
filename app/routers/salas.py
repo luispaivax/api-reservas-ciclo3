@@ -4,13 +4,19 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
 from app.database import get_db
+from app.dependencies import exigir_admin
+from app.models import Usuario
 from app.schemas import SalaCreate, SalaUpdate, SalaResponse
 from app.services import sala as sala_service
 
 router = APIRouter(prefix="/salas",tags=["Salas"])
 
 @router.post("/", response_model=SalaResponse,status_code=status.HTTP_201_CREATED)
-def criar_sala(dados: SalaCreate, db: Session = Depends(get_db)):
+def criar_sala(
+    dados: SalaCreate,
+    db: Session = Depends(get_db),
+    _admin: Usuario = Depends(exigir_admin)
+):
     return sala_service.criar_sala(db, dados)
 
 @router.get("/", response_model=list[SalaResponse])
@@ -33,7 +39,8 @@ def buscar_sala(sala_id: int, db: Session = Depends(get_db)):
 def atualizar_sala(
     sala_id: int,
     dados: SalaUpdate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    _admin: Usuario = Depends(exigir_admin)
 ):
     sala = sala_service.buscar_sala(db, sala_id)
 
@@ -55,7 +62,11 @@ def atualizar_sala(
         )
 
 @router.delete("/{sala_id}", status_code=status.HTTP_204_NO_CONTENT)
-def excluir_sala(sala_id: int, db: Session = Depends(get_db)):
+def excluir_sala(
+    sala_id: int,
+    db: Session = Depends(get_db),
+    _admin: Usuario = Depends(exigir_admin)
+):
     sala = sala_service.buscar_sala(db, sala_id)
 
     if sala is None:

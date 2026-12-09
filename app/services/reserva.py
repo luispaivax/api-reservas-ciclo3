@@ -35,13 +35,19 @@ def listar_reservas_do_usuario(db: Session, usuario_id: int):
     ).order_by(Reserva.inicio, Reserva.id).all()
 
 
-def cancelar_reserva(db: Session, reserva_id: int, usuario_id: int):
+
+def cancelar_reserva(
+    db: Session,
+    reserva_id: int,
+    usuario_id: int,
+    admin: bool = False
+):
     reserva = db.get(Reserva, reserva_id)
 
     if reserva is None:
         raise ReservaNaoEncontrada
 
-    if reserva.usuario_id != usuario_id:
+    if reserva.usuario_id != usuario_id and not admin:
         raise ReservaDeOutroUsuario
 
     if reserva.status == "cancelada":

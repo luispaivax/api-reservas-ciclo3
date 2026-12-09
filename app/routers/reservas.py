@@ -29,7 +29,12 @@ def cancelar_reserva(
     db: Session = Depends(get_db)
 ):
     try:
-        return reserva_service.cancelar_reserva(db, reserva_id, usuario.id)
+        return reserva_service.cancelar_reserva(
+            db,
+            reserva_id,
+            usuario.id,
+            admin=usuario.admin
+        )
 
     except reserva_service.ReservaNaoEncontrada:
         raise HTTPException(
